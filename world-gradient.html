@@ -109,7 +109,6 @@
     width:0;transition:width .3s ease;z-index:20;
   }
 
-  /* Титульный слайд с градиентом */
   .title-slide{
     background: linear-gradient(135deg, #0f0b1f 0%, #2b1a66 45%, #6d28d9 100%);
     color:#fff;
@@ -155,10 +154,6 @@
       <li>После переключения появляются первые ноды мира — по умолчанию это <code>Background</code> и <code>World Output</code>.</li>
     </ul>
     <div class="note">Если редактор пустой — нажми на иконку типа в шапке редактора и выбери «Мир».</div>
-    <figure class="slide-img">
-      <img src="media/шейдинг мир.png" alt="Переход в Shading и выбор Мира">
-      <figcaption>Вкладка Shading → тип «Мир»</figcaption>
-    </figure>
   </section>
 
   <!-- 3. Включаем рендер -->
@@ -183,7 +178,7 @@
     <p>Полная цепочка слева направо:</p>
     <p><code>Texture Coordinate (Window) → Mapping → Gradient Texture (Spherical) → ColorRamp → Background → World Output (Surface)</code></p>
     <figure class="slide-img">
-      <img src="media/world.png" alt="Итоговая связка нод мира">
+      <img src="media/шейдинг мир.png" alt="Итоговая связка нод мира">
       <figcaption>Итоговая связка в редакторе шейдеров (World)</figcaption>
     </figure>
     <div class="note">Дальше разберём каждую ноду: что делает, где найти через <code>Shift + A</code> и какие значения стоят на скриншоте.</div>
@@ -196,10 +191,6 @@
     <p><strong>Где искать:</strong> <code>Shift + A → Ввод (Input) → Текстурные координаты (Texture Coordinate)</code></p>
     <p><strong>Что делает:</strong> определяет, от чего отталкиваться при наложении градиента.</p>
     <p><strong>Как работает здесь:</strong> используется выход <strong>Окно (Window)</strong> — плоские координаты экрана камеры (левый нижний угол = 0, правый верхний = 1). Градиент становится неподвижным задником: крути камеру — фон остаётся ровно за объектами.</p>
-    <figure class="slide-img">
-      <img src="media/world_n1.png" alt="Texture Coordinate">
-      <figcaption>Нода «Текстурные координаты», выход Window</figcaption>
-    </figure>
   </section>
 
   <!-- 6. Mapping -->
@@ -214,10 +205,6 @@
       <li><strong>Масштаб (Scale):</strong> 1.000 по всем осям.</li>
     </ul>
     <div class="note">Без этой ноды центр сферического градиента прилип бы ровно в угол экрана.</div>
-    <figure class="slide-img">
-      <img src="media/world_n2.png" alt="Mapping">
-      <figcaption>Нода «Отображение» с параметрами Position и Rotation</figcaption>
-    </figure>
   </section>
 
   <!-- 7. Gradient Texture -->
@@ -227,10 +214,6 @@
     <p><strong>Где искать:</strong> <code>Shift + A → Текстура (Texture) → Текстура градиента (Gradient Texture)</code></p>
     <p><strong>Что делает:</strong> генерирует чёрно-белый переход от 0 (чёрный) до 1 (белый) по заданной форме.</p>
     <p><strong>Как работает здесь:</strong> выбран режим <strong>Сферически (Spherical)</strong> — мягкое светлое пятно в центре, плавно затухающее в чёрный к краям. Выход <strong>Цвет</strong> (оттенки серого) передаёт числовые значения дальше.</p>
-    <figure class="slide-img">
-      <img src="media/world_n3.png" alt="Gradient Texture">
-      <figcaption>Нода «Текстура градиента», тип Spherical</figcaption>
-    </figure>
   </section>
 
   <!-- 8. ColorRamp -->
@@ -244,10 +227,6 @@
       <li>Где было чёрное (0) — ставит <strong>тёмно-синий</strong> (левый ползунок).</li>
       <li>Где было белое (1) — ставит <strong>светло-синий</strong> (правый ползунок, сдвинутый на позицию <strong>0.198</strong>, чтобы светлое пятно в центре стало шире и ярче).</li>
     </ul>
-    <figure class="slide-img">
-      <img src="media/world_n4.png" alt="ColorRamp">
-      <figcaption>Нода «Градиентная карта» / ColorRamp</figcaption>
-    </figure>
   </section>
 
   <!-- 9. Background -->
@@ -258,10 +237,6 @@
     <em>Появляется автоматически при создании нового материала мира.</em></p>
     <p><strong>Что делает:</strong> превращает обычный цвет в источник света для окружающей среды.</p>
     <p><strong>Как работает здесь:</strong> принимает готовый синий градиент и задаёт яркость свечения неба через <strong>Сила (Strength = 1.000)</strong>. Этот фон виден на рендере и мягко подсвечивает все 3D-объекты в сцене.</p>
-    <figure class="slide-img">
-      <img src="media/world_n5.png" alt="Background">
-      <figcaption>Нода «Фон» (Background), Strength = 1.000</figcaption>
-    </figure>
   </section>
 
   <!-- 10. World Output -->
@@ -272,10 +247,6 @@
     <em>Уже есть в сцене по умолчанию.</em></p>
     <p><strong>Что делает:</strong> финальная точка, отправляющая результат на рендер.</p>
     <p><strong>Как работает здесь:</strong> сигнал заходит в сокет <strong>Поверхность (Surface)</strong>, после чего градиентное небо отображается на заднем плане сцены.</p>
-    <figure class="slide-img">
-      <img src="media/world_n6.png" alt="World Output">
-      <figcaption>Нода «Вывод окружающей среды» (World Output)</figcaption>
-    </figure>
   </section>
 
   <!-- 11. Итог -->
