@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Градиентный мир — Shader Editor (World)</title>
+<style>
+  :root{
+    --purple:#7c3aed;
+    --purple-dark:#5b21b6;
+    --green:#22c55e;
+    --bg:#0f0b1f;
+    --card:#ffffff;
+    --text:#1f2937;
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow:hidden;
+  }
+  .deck{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .slide{
+    position:absolute;
+    width:min(1100px,92vw);
+    height:min(680px,86vh);
+    background:var(--card);
+    border-radius:24px;
+    padding:48px 56px;
+    box-shadow:0 30px 80px rgba(0,0,0,.45);
+    border-left:10px solid var(--purple);
+    display:none;
+    flex-direction:column;
+    overflow-y:auto;
+  }
+  .slide.active{display:flex;animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+  .badge{
+    display:inline-block;
+    background:var(--purple);
+    color:#fff;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.5px;
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:18px;
+    align-self:flex-start;
+  }
+  h1{font-size:40px;color:var(--purple-dark);margin-bottom:14px;line-height:1.15;}
+  h2{font-size:30px;color:var(--purple-dark);margin-bottom:16px;}
+  h3{font-size:20px;color:var(--green);margin:20px 0 8px;}
+  p{margin-bottom:12px;font-size:18px;}
+  ul,ol{margin:10px 0 16px 24px;}
+  li{margin-bottom:8px;font-size:18px;}
+  .quote{
+    background:#f3f0ff;border-left:4px solid var(--purple);
+    padding:14px 18px;border-radius:0 12px 12px 0;
+    font-style:italic;color:#4b5563;margin:16px 0;
+  }
+  .note{
+    background:#ecfdf5;border-left:4px solid var(--green);
+    padding:14px 18px;border-radius:0 12px 12px 0;margin:16px 0;
+  }
+  .steps{counter-reset:step;list-style:none;margin-left:0;}
+  .steps li{counter-increment:step;position:relative;padding-left:44px;margin-bottom:12px;}
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:0;
+    width:30px;height:30px;background:var(--purple);color:#fff;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;
+  }
+  code{background:#f3f0ff;color:var(--purple-dark);padding:2px 6px;border-radius:6px;font-size:.95em;}
+
+  .slide-img{margin:16px 0 8px;text-align:center;}
+  .slide-img img{max-width:100%;max-height:300px;height:auto;border-radius:12px;
+    box-shadow:0 6px 20px rgba(91,33,182,.15);border:1px solid #e9e4ff;}
+  .slide-img figcaption{margin-top:8px;font-size:14px;color:var(--muted);font-style:italic;}
+
+  .nav{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:14px;z-index:10;
+  }
+  .nav button{
+    background:var(--purple);color:#fff;border:none;border-radius:50%;
+    width:46px;height:46px;font-size:22px;cursor:pointer;
+    box-shadow:0 6px 18px rgba(124,58,237,.5);transition:.2s;
+  }
+  .nav button:hover{background:var(--purple-dark);transform:scale(1.08);}
+  .nav button:disabled{opacity:.35;cursor:default;transform:none;}
+  .counter{
+    color:#fff;font-size:14px;font-weight:700;
+    background:rgba(255,255,255,.12);padding:8px 16px;border-radius:999px;
+    min-width:70px;text-align:center;
+  }
+  .progress{
+    position:fixed;top:0;left:0;height:4px;background:var(--green);
+    width:0;transition:width .3s ease;z-index:20;
+  }
+
+  /* Титульный слайд с градиентом */
+  .title-slide{
+    background: linear-gradient(135deg, #0f0b1f 0%, #2b1a66 45%, #6d28d9 100%);
+    color:#fff;
+    border-left:10px solid var(--green);
+    justify-content:center;
+  }
+  .title-slide h1{color:#fff;font-size:46px;}
+  .title-slide p{color:#e5e0ff;font-size:19px;max-width:760px;}
+  .title-slide .badge{background:var(--green);color:#0f0b1f;}
+  .title-emoji{font-size:64px;margin-bottom:12px;}
+
+  @media(max-width:700px){
+    .slide{padding:28px 22px;}
+    h1{font-size:28px;} h2{font-size:22px;} p,li{font-size:16px;}
+    .slide-img img{max-height:180px;}
+    .title-slide h1{font-size:32px;}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<div class="deck">
+
+  <!-- 1. Титульный -->
+  <section class="slide active title-slide">
+    <span class="badge">Blender · Shader Editor · World</span>
+    <div class="title-emoji">🌌✨</div>
+    <h1>Градиентный фон за ёлкой</h1>
+    <p>Собираем цепочку нод в режиме <strong>Мир (World)</strong>: от координат экрана до готового синего неба, которое светит и на фон, и на объекты.</p>
+    <div class="quote" style="background:rgba(255,255,255,.1);border-left-color:var(--green);color:#e5e0ff;">
+      Цепочка: Texture Coordinate → Mapping → Gradient Texture → ColorRamp → Background → World Output
+    </div>
+  </section>
+
+  <!-- 2. Переход в Shading -->
+  <section class="slide">
+    <span class="badge">Шаг 1</span>
+    <h2>Переходим в Shading</h2>
+    <p>На верхней панели вкладок выбираем <strong>Shading</strong> — откроется редактор шейдеров.</p>
+    <ul>
+      <li>В левом верхнем углу редактора переключаем тип с <strong>Объект (Object)</strong> на <strong>Мир (World)</strong>.</li>
+      <li>После переключения появляются первые ноды мира — по умолчанию это <code>Background</code> и <code>World Output</code>.</li>
+    </ul>
+    <div class="note">Если редактор пустой — нажми на иконку типа в шапке редактора и выбери «Мир».</div>
+    <figure class="slide-img">
+      <img src="media/шейдинг мир.png" alt="Переход в Shading и выбор Мира">
+      <figcaption>Вкладка Shading → тип «Мир»</figcaption>
+    </figure>
+  </section>
+
+  <!-- 3. Включаем рендер -->
+  <section class="slide">
+    <span class="badge">Шаг 2</span>
+    <h2>Включаем отображение рендера</h2>
+    <p>Чтобы видеть результат прямо во вьюпорте, включи <strong>Отображение рендера (Rendered)</strong> — иконка шара с «звёздочкой» в правом верхнем углу 3D-окна (или <code>Z → Rendered</code>).</p>
+    <ul>
+      <li>В режиме Rendered фон мира сразу виден за объектами.</li>
+      <li>Если фон не появился — проверь, что в настройках вьюпорта включён <strong>Show Background</strong> (галочка «Фон» в выпадающем меню затенения).</li>
+    </ul>
+    <figure class="slide-img">
+      <img src="media/шейдинг рендера.png" alt="Включение режима Rendered">
+      <figcaption>Иконка Rendered в шапке 3D-вьюпорта</figcaption>
+    </figure>
+  </section>
+
+  <!-- 4. Итоговая связка -->
+  <section class="slide">
+    <span class="badge">Шаг 3</span>
+    <h2>Итоговая связка нод</h2>
+    <p>Полная цепочка слева направо:</p>
+    <p><code>Texture Coordinate (Window) → Mapping → Gradient Texture (Spherical) → ColorRamp → Background → World Output (Surface)</code></p>
+    <figure class="slide-img">
+      <img src="media/world.png" alt="Итоговая связка нод мира">
+      <figcaption>Итоговая связка в редакторе шейдеров (World)</figcaption>
+    </figure>
+    <div class="note">Дальше разберём каждую ноду: что делает, где найти через <code>Shift + A</code> и какие значения стоят на скриншоте.</div>
+  </section>
+
+  <!-- 5. Texture Coordinate -->
+  <section class="slide">
+    <span class="badge">Нода 1</span>
+    <h2>Текстурные координаты (Texture Coordinate)</h2>
+    <p><strong>Где искать:</strong> <code>Shift + A → Ввод (Input) → Текстурные координаты (Texture Coordinate)</code></p>
+    <p><strong>Что делает:</strong> определяет, от чего отталкиваться при наложении градиента.</p>
+    <p><strong>Как работает здесь:</strong> используется выход <strong>Окно (Window)</strong> — плоские координаты экрана камеры (левый нижний угол = 0, правый верхний = 1). Градиент становится неподвижным задником: крути камеру — фон остаётся ровно за объектами.</p>
+    <figure class="slide-img">
+      <img src="media/world_n1.png" alt="Texture Coordinate">
+      <figcaption>Нода «Текстурные координаты», выход Window</figcaption>
+    </figure>
+  </section>
+
+  <!-- 6. Mapping -->
+  <section class="slide">
+    <span class="badge">Нода 2</span>
+    <h2>Отображение (Mapping)</h2>
+    <p><strong>Где искать:</strong> <code>Shift + A → Вектор (Vector) → Отображение (Mapping)</code></p>
+    <p><strong>Что делает:</strong> двигает, вращает и масштабирует координаты перед передачей текстуре.</p>
+    <ul>
+      <li><strong>Положение (Location):</strong> X = −0.5, Y = −0.6, Z = −0.7 — смещает центр будущего пятна градиента.</li>
+      <li><strong>Вращение (Rotation):</strong> X = −2.5°, остальные 0° — лёгкий наклон.</li>
+      <li><strong>Масштаб (Scale):</strong> 1.000 по всем осям.</li>
+    </ul>
+    <div class="note">Без этой ноды центр сферического градиента прилип бы ровно в угол экрана.</div>
+    <figure class="slide-img">
+      <img src="media/world_n2.png" alt="Mapping">
+      <figcaption>Нода «Отображение» с параметрами Position и Rotation</figcaption>
+    </figure>
+  </section>
+
+  <!-- 7. Gradient Texture -->
+  <section class="slide">
+    <span class="badge">Нода 3</span>
+    <h2>Текстура градиента (Gradient Texture)</h2>
+    <p><strong>Где искать:</strong> <code>Shift + A → Текстура (Texture) → Текстура градиента (Gradient Texture)</code></p>
+    <p><strong>Что делает:</strong> генерирует чёрно-белый переход от 0 (чёрный) до 1 (белый) по заданной форме.</p>
+    <p><strong>Как работает здесь:</strong> выбран режим <strong>Сферически (Spherical)</strong> — мягкое светлое пятно в центре, плавно затухающее в чёрный к краям. Выход <strong>Цвет</strong> (оттенки серого) передаёт числовые значения дальше.</p>
+    <figure class="slide-img">
+      <img src="media/world_n3.png" alt="Gradient Texture">
+      <figcaption>Нода «Текстура градиента», тип Spherical</figcaption>
+    </figure>
+  </section>
+
+  <!-- 8. ColorRamp -->
+  <section class="slide">
+    <span class="badge">Нода 4</span>
+    <h2>Градиентная карта (ColorRamp)</h2>
+    <p><strong>Где искать:</strong> <code>Shift + A → Конвертер (Converter) → Градиентная карта (ColorRamp)</code><br>
+    <em>В новых версиях Blender может называться «Градиент цвета».</em></p>
+    <p><strong>Что делает:</strong> перекрашивает чёрно-белый градиент в нужные цвета. Читает яркость через вход <strong>Коэффициент (Factor)</strong>.</p>
+    <ul>
+      <li>Где было чёрное (0) — ставит <strong>тёмно-синий</strong> (левый ползунок).</li>
+      <li>Где было белое (1) — ставит <strong>светло-синий</strong> (правый ползунок, сдвинутый на позицию <strong>0.198</strong>, чтобы светлое пятно в центре стало шире и ярче).</li>
+    </ul>
+    <figure class="slide-img">
+      <img src="media/world_n4.png" alt="ColorRamp">
+      <figcaption>Нода «Градиентная карта» / ColorRamp</figcaption>
+    </figure>
+  </section>
+
+  <!-- 9. Background -->
+  <section class="slide">
+    <span class="badge">Нода 5</span>
+    <h2>Фон (Background)</h2>
+    <p><strong>Где искать:</strong> <code>Shift + A → Шейдер (Shader) → Фон (Background)</code><br>
+    <em>Появляется автоматически при создании нового материала мира.</em></p>
+    <p><strong>Что делает:</strong> превращает обычный цвет в источник света для окружающей среды.</p>
+    <p><strong>Как работает здесь:</strong> принимает готовый синий градиент и задаёт яркость свечения неба через <strong>Сила (Strength = 1.000)</strong>. Этот фон виден на рендере и мягко подсвечивает все 3D-объекты в сцене.</p>
+    <figure class="slide-img">
+      <img src="media/world_n5.png" alt="Background">
+      <figcaption>Нода «Фон» (Background), Strength = 1.000</figcaption>
+    </figure>
+  </section>
+
+  <!-- 10. World Output -->
+  <section class="slide">
+    <span class="badge">Нода 6</span>
+    <h2>Вывод окружающей среды (World Output)</h2>
+    <p><strong>Где искать:</strong> <code>Shift + A → Вывод (Output) → Вывод окружающей среды (World Output)</code><br>
+    <em>Уже есть в сцене по умолчанию.</em></p>
+    <p><strong>Что делает:</strong> финальная точка, отправляющая результат на рендер.</p>
+    <p><strong>Как работает здесь:</strong> сигнал заходит в сокет <strong>Поверхность (Surface)</strong>, после чего градиентное небо отображается на заднем плане сцены.</p>
+    <figure class="slide-img">
+      <img src="media/world_n6.png" alt="World Output">
+      <figcaption>Нода «Вывод окружающей среды» (World Output)</figcaption>
+    </figure>
+  </section>
+
+  <!-- 11. Итог -->
+  <section class="slide">
+    <span class="badge">Финал</span>
+    <h2>Готово — градиентное небо</h2>
+    <p>Цепочка собрана и работает: синий градиент держится за камерой, не крутится при повороте обзора и мягко подсвечивает сцену.</p>
+    <ul>
+      <li>Хочешь ярче — подними <strong>Strength</strong> в Background.</li>
+      <li>Хочешь другое пятно — двигай ползунки в ColorRamp.</li>
+      <li>Хочешь сдвинуть центр — меняй <strong>Location</strong> в Mapping.</li>
+      <li>Хочешь другой характер — смени тип в Gradient Texture (Spherical, Linear, Quadratic и т.д.).</li>
+    </ul>
+    <div class="quote">Градиентный мир — база для космоса, студийного фона и мягкой подсветки. 🎄✨</div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Назад">‹</button>
+  <div class="counter"><span id="cur">1</span> / <span id="total">11</span></div>
+  <button id="next" aria-label="Вперёд">›</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const curEl = document.getElementById('cur');
+  const totalEl = document.getElementById('total');
+  const progress = document.getElementById('progress');
+  let idx = 0;
+
+  totalEl.textContent = slides.length;
+
+  function show(n){
+    idx = Math.max(0, Math.min(n, slides.length - 1));
+    slides.forEach((s,i)=>s.classList.toggle('active', i===idx));
+    curEl.textContent = idx + 1;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === slides.length - 1;
+    progress.style.width = ((idx + 1) / slides.length * 100) + '%';
+  }
+
+  prevBtn.onclick = ()=>show(idx-1);
+  nextBtn.onclick = ()=>show(idx+1);
+
+  document.addEventListener('keydown', e=>{
+    if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' ') { e.preventDefault(); show(idx+1); }
+    if(e.key==='ArrowLeft'  || e.key==='PageUp')   { e.preventDefault(); show(idx-1); }
+    if(e.key==='Home') show(0);
+    if(e.key==='End')  show(slides.length-1);
+    const num = parseInt(e.key,10);
+    if(!isNaN(num) && num>=1 && num<=9) show(num-1);
+  });
+
+  show(0);
+</script>
+</body>
+</html>
